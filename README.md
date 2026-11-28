@@ -38,6 +38,8 @@ pnpm build    # 类型检查 + 构建到 dist/
 pnpm preview  # 预览构建产物：http://localhost:222/nortu/
 ```
 
+`preview` 脚本固定带 `--base=/nortu/`：preview 的 `command` 是 `serve`，`vite.config.ts` 里只能给 dev 用根路径，而 `dist/` 的资源 URL 是 `/nortu/assets/...`，不传 base 会白屏。
+
 两个端口都开了 `strictPort`，端口被占会直接报错而不是自动 +1。
 
 ## 发布
@@ -45,7 +47,7 @@ pnpm preview  # 预览构建产物：http://localhost:222/nortu/
 与 `site-home` 一致：本仓库只放源码，**不配 GitHub Actions、不写 workflow**，发布由本地手动构建后把 `dist/` 内容搬到目标 Pages 仓库。
 
 - 目标仓库：`nortu`（GitHub Pages 项目页，线上地址 `https://oustr.github.io/nortu/`）
-- 因为挂在 `/nortu/` 子路径下，`vite.config.ts` 里 `build` 时 `base` 固定为 `/nortu/`，dev/preview 仍是根路径
+- 因为挂在 `/nortu/` 子路径下，`vite.config.ts` 里 `build` 时 `base` 固定为 `/nortu/`；dev 走根路径，preview 由脚本传 `--base=/nortu/` 与线上对齐
 - 发布步骤：
 
 ```bash

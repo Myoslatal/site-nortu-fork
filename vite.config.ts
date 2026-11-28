@@ -6,7 +6,9 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig(({ command }) => ({
   plugins: [react(), tailwindcss()],
   // 发布目标是 GitHub Pages 项目页 https://oustr.github.io/nortu/，
-  // 构建产物里的静态资源路径必须带 /nortu/ 前缀；dev/preview 仍走根路径。
+  // 构建产物里的静态资源路径必须带 /nortu/ 前缀；dev 仍走根路径。
+  // preview 的 command 也是 "serve"，这里拿不到 /nortu/，所以由
+  // package.json 的 preview 脚本显式传 --base=/nortu/，让 dist 挂在同一子路径下。
   base: command === "build" ? "/nortu/" : "/",
   server: {
     port: 220,
