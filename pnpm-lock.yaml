@@ -11,6 +11,12 @@ importers:
       '@remixicon/react':
         specifier: ^4.9.0
         version: 4.9.0(react@18.3.1)
+      overlayscrollbars:
+        specifier: ^2.17.1
+        version: 2.17.1
+      overlayscrollbars-react:
+        specifier: ^0.5.8
+        version: 0.5.8(overlayscrollbars@2.17.1)(react@18.3.1)
       react:
         specifier: ^18.3.1
         version: 18.3.1
@@ -844,6 +850,15 @@ packages:
     resolution: {integrity: sha512-PfvofsGQ+MiOQIPkX9fU8ELUWmy5zL74CdQaph/ismKszfFkfwXaw0cGiwbwym2hT9k5+mdyl8O5WQ1MD8EHmA==}
     engines: {node: '>=18'}
 
+  overlayscrollbars-react@0.5.8:
+    resolution: {integrity: sha512-/O4yRQdLnagaN38klq9bK4QAVMjl9oipDstrSNtxZNU1ce54PO3+LARNYnfqikFJ/IgW5/WoYpSWMVWF13Zecw==}
+    peerDependencies:
+      overlayscrollbars: ^2.0.0
+      react: '>=16.8.0'
+
+  overlayscrollbars@2.17.1:
+    resolution: {integrity: sha512-EVBOsCB/BhvdP4WMLvIej8jHikJtGCxrWRBC8qX8xj3QmvSuY+PJgOr02du9Y2ad9dn9T8c7vp4MiMDQNWT9RQ==}
+
   picocolors@1.1.1:
     resolution: {integrity: sha512-xceH2snhtb5M9liqDsmEw56le376mTZkEX/jEb/RxNFyegNul7eNslCXP9FDj/Lcu0X8KEyMceP2ntpaHrDEVA==}
 
@@ -1589,6 +1604,13 @@ snapshots:
     optional: true
 
   node-releases@2.0.65: {}
+
+  overlayscrollbars-react@0.5.8(overlayscrollbars@2.17.1)(react@18.3.1):
+    dependencies:
+      overlayscrollbars: 2.17.1
+      react: 18.3.1
+
+  overlayscrollbars@2.17.1: {}
 
   picocolors@1.1.1: {}
 

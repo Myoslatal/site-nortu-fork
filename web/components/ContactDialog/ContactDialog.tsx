@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { RiCheckLine, RiCloseLine, RiFileCopyLine } from "@remixicon/react";
+import ScrollArea from "../ScrollArea/ScrollArea.tsx";
 import styles from "./ContactDialog.module.scss";
 import qqGroupQrUrl from "../../assets/images/qq-group-free-language.svg?url";
 
@@ -222,7 +223,8 @@ const ContactDialog = ({ open, onClose }: ContactDialogProps) => {
   return createPortal(
     /* 遮罩不挂关闭事件：只有 ✕ 能关，点空白处不做任何事 */
     <div className={styles.overlay}>
-      <div
+      {/* 卡片自己就是滚动宿主：内容多时在卡里滚，滚动条贴卡的内缘浮出来 */}
+      <ScrollArea
         className={styles.dialog}
         role="dialog"
         aria-modal="true"
@@ -262,7 +264,7 @@ const ContactDialog = ({ open, onClose }: ContactDialogProps) => {
           以下为社区自由语，即为社区对标准自由语进行改造后的衍生语言，和标准自由语有较大区别
         </p>
         <div className={styles.grid}>{renderCard(communityCard)}</div>
-      </div>
+      </ScrollArea>
     </div>,
     document.body
   );

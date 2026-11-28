@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   RiArrowRightLine,
   RiDownloadLine,
@@ -23,8 +24,13 @@ interface ResourceLink {
   title: string;
   /** 卡片第三行：作者，渲染为「by xxx」 */
   author: string;
-  /** 直接跳转（或下载）的地址；合并卡没有这一项 */
+  /** 直接跳转（或下载）的地址；站内页面与合并卡没有这一项 */
   href?: string;
+  /**
+   * 站内路由：整张卡跳到本站另一个页面（如 `/grammar`）。
+   * 与 `href` 二选一，走 `<Link>` 而不是新标签页。
+   */
+  to?: string;
   /**
    * 有值表示这是本地文件下载：`href` 是打包后的资源地址，
    * `download` 是存盘时用的文件名，卡片改用下载图标、不在新标签页打开。
@@ -50,54 +56,6 @@ const vocabularyDialog: LinkDialogContent = {
       title: "JSONL数据文件",
       href: vocabularyUrl,
       download: "Nortu Vocabulary.jsonl",
-    },
-  ],
-};
-
-/** 「自由语语法」合并卡：十篇语法文档 */
-const grammarDialog: LinkDialogContent = {
-  title: "自由语语法",
-  note: "以下十篇文档，点任意一条在新标签页打开",
-  items: [
-    {
-      title: "语块",
-      href: "https://workbuddy.link/p/AZsFvGlJSBD0xUBIci1tku?source=2",
-    },
-    {
-      title: "“动词时态”",
-      href: "https://workbuddy.link/p/Nvrs3hfpDlKN87QraceNQk?source=2",
-    },
-    {
-      title: "主宾 主被动",
-      href: "https://workbuddy.link/p/MdpfGOnPuUQkhs5VOcuJVu?source=2",
-    },
-    {
-      title: "uv",
-      href: "https://workbuddy.link/p/Ia9RUMvqSUTAWC7kgjhXYZ?source=2",
-    },
-    {
-      title: "使动",
-      href: "https://workbuddy.link/p/pc3ladNQ9ql2QUEW6zwlTY?source=2",
-    },
-    {
-      title: "更 最",
-      href: "https://workbuddy.link/p/g2JXp1fqiEPMrAxr2D9HKD?source=2",
-    },
-    {
-      title: "能 可能",
-      href: "https://workbuddy.link/p/ghnDckzD9lCU3HWmJCtk3I?source=2",
-    },
-    {
-      title: "数字",
-      href: "https://workbuddy.link/p/CzZKnp818PhxBGHbvLUOaz?source=2",
-    },
-    {
-      title: "ud、ux从句",
-      href: "https://workbuddy.link/p/eyXBXGANXNNwbWQPNPb0b6?source=2",
-    },
-    {
-      title: "xuz“从句”",
-      href: "https://workbuddy.link/p/kuZDfaOIx64rJ7ba9W21o0?source=2",
     },
   ],
 };
@@ -142,7 +100,8 @@ const sections: ResourceSection[] = [
         {
           title: "自由语语法",
           author: "nosto",
-          dialog: grammarDialog,
+          /* 站内语法页：左列篇目、右侧成品稿；旧的 workbuddy 十条也收在那页里 */
+          to: "/grammar",
         },
         {
           title: "自由语教材",
@@ -232,6 +191,15 @@ const HomePage = () => {
       </>
     );
 
+    /* 站内页面：整张卡走路由跳转，不在新标签页打开 */
+    if (item.to) {
+      return (
+        <Link key={item.to} to={item.to} className={styles.card}>
+          {cardBody}
+        </Link>
+      );
+    }
+
     /* 合并卡：本身不跳转，点开弹窗后逐条跳转 / 下载 */
     const cardDialog = item.dialog;
     if (cardDialog) {
@@ -273,7 +241,6 @@ const HomePage = () => {
         className={styles.contactButton}
         onClick={() => setContactOpen(true)}
         aria-label="联系方式"
-        title="联系方式"
       >
         <RiShareLine size={20} />
       </button>
@@ -287,7 +254,6 @@ const HomePage = () => {
             className={styles.logoButton}
             onClick={() => setLogoOpen(true)}
             aria-label="查看自由语 logo 比例"
-            title="自由语 logo"
           >
             <NortuLogo className={styles.logoMark} />
           </button>
@@ -299,7 +265,7 @@ const HomePage = () => {
         <section key={section.title} className={styles.section}>
           <h2 className={styles.sectionTitle}>
             <span className={styles.sectionWord}>{section.word}</span>
-            <span>{section.title}</span>
+            <span className={styles.sectionTitleCn}>{section.title}</span>
           </h2>
           <div className={styles.rows}>
             {section.rows.map((row, rowIndex) => (

@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { RiCloseLine } from "@remixicon/react";
+import ScrollArea from "../ScrollArea/ScrollArea.tsx";
 import styles from "./LogoDialog.module.scss";
 
 /* 图里的坐标与 NortuLogo 的 viewBox 同一套单位（标记本身 26 × 21）：
@@ -57,7 +58,8 @@ const LogoDialog = ({ open, onClose }: LogoDialogProps) => {
   return createPortal(
     /* 遮罩不挂关闭事件：只有 ✕ 能关，点空白处不做任何事 */
     <div className={styles.overlay}>
-      <div
+      {/* 卡片自己就是滚动宿主：内容多时在卡里滚，滚动条贴卡的内缘浮出来 */}
+      <ScrollArea
         className={styles.dialog}
         role="dialog"
         aria-modal="true"
@@ -151,7 +153,7 @@ const LogoDialog = ({ open, onClose }: LogoDialogProps) => {
             </g>
           </svg>
         </div>
-      </div>
+      </ScrollArea>
     </div>,
     document.body
   );

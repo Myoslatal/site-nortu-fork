@@ -5,6 +5,7 @@ import {
   RiCloseLine,
   RiDownloadLine,
 } from "@remixicon/react";
+import ScrollArea from "../ScrollArea/ScrollArea.tsx";
 import styles from "./LinkDialog.module.scss";
 
 /** 弹窗里的一条跳转条：文案 + 地址 */
@@ -54,7 +55,8 @@ const LinkDialog = ({ content, onClose }: LinkDialogProps) => {
   return createPortal(
     /* 遮罩不挂关闭事件：只有 ✕ 能关，点空白处不做任何事 */
     <div className={styles.overlay}>
-      <div
+      {/* 卡片自己就是滚动宿主：内容多时在卡里滚，滚动条贴卡的内缘浮出来 */}
+      <ScrollArea
         className={styles.dialog}
         role="dialog"
         aria-modal="true"
@@ -99,7 +101,7 @@ const LinkDialog = ({ content, onClose }: LinkDialogProps) => {
             );
           })}
         </div>
-      </div>
+      </ScrollArea>
     </div>,
     document.body
   );

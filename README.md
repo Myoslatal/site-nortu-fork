@@ -10,6 +10,8 @@
 - Sass（`sass`，Vite 内置编译）：页面样式写 `*.module.scss`，灰阶 token 在 `web/styles/_tokens.scss`
 - 字体：全站默认 Nozu Sans for Nortu，自托管在 `web/assets/fonts/nozu-sans-nortu.woff2`，`@font-face` 与 `--font-sans` 写在 `web/index.css`
 - 可下载资源：词汇表 `web/assets/downloads/nortu-vocabulary.jsonl`、字体 `web/assets/fonts/nozu-sans-nortu.woff2`；首页「基建」里用 `?url` 导入地址，以 `<a download>` 直接存盘（存盘文件名写在 `download` 属性里，与仓库内文件名无关）
+- 语法稿：`web/assets/grammar/*.nobject.json`（nobject 格式的稿子原样放进来即可），构建时随语法页 chunk 打包；正文里的词 hover 会弹词条卡，数据复用上面那份词汇表
+- 滚动条：`overlayscrollbars` + `overlayscrollbars-react`，全站只有 `web/components/ScrollArea/` 这一份皮肤；整页、语法页左右两栏、关系图、三个弹窗都用它，新写滚动区请改用 `<ScrollArea>`，别再写原生 `overflow: auto`。整页那层钉在 `App.tsx` 的 `.viewport`（`100dvh`），文档本身不再滚动；窄窗的横向滚动也走这一层（内容层 `.viewportContent` 保留 1000px 宽度下限，`html/body` 不再写 `min-width`，否则会冒出原生横条）；触屏设备（`hover: none` + `pointer: coarse`）不初始化 OverlayScrollbars，组件退化成 `overflow: auto` 的外壳，滚动条交给系统
 - 图标：`@remixicon/react`
 - 路由：`react-router-dom` v7，`BrowserRouter`（真实路径，无 `#`），入口 `web/App.tsx`
 
@@ -18,6 +20,7 @@
 | 路径 | 组件 | 说明 |
 | --- | --- | --- |
 | `/` | `web/pages/HomePage/` | 首页，静态 import（入口页不做懒加载） |
+| `/grammar` | `web/pages/GrammarPage/` | 语法页：左列篇目卡 + 「workbuddy链接版」，右侧渲染成品稿（首页「自由语语法」卡直达） |
 | `/test` | `web/pages/TestPage/` | 测试页，`React.lazy` 按需加载，仅用于验证路由 |
 | `*` | `App.tsx` 内 `NotFound` | 兜底提示 + 回首页 |
 

@@ -1,5 +1,6 @@
 import { lazy, Suspense } from "react";
 import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
+import ScrollArea from "./components/ScrollArea/ScrollArea.tsx";
 import HomePage from "./pages/HomePage/HomePage.tsx";
 import styles from "./App.module.scss";
 
@@ -8,6 +9,7 @@ import styles from "./App.module.scss";
  * 首页不走 lazy：它就是入口，动态导入只会平白多一次请求。
  */
 const TestPage = lazy(() => import("./pages/TestPage/TestPage.tsx"));
+const GrammarPage = lazy(() => import("./pages/GrammarPage/GrammarPage.tsx"));
 
 /**
  * 站点挂在 GitHub Pages 项目页 /nortu/ 下：构建时 base 是 /nortu/，dev/preview 是 /。
@@ -32,14 +34,25 @@ const App = () => (
    * 切页时只换 element，Provider 不会重新挂载，状态自然保持。
    */
   <BrowserRouter basename={basename}>
-    {/* 懒加载子页面时先铺一块纸色底，避免白屏闪烁 */}
-    <Suspense fallback={<div className={styles.fallback} />}>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/test" element={<TestPage />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </Suspense>
+    {/*
+     * 整页滚动框：高度钉在视口上，页面在里面滚——这样文档自己不滚，
+     * 整页那条滚动条（横竖两条都是）也是站里统一的那一条
+     * （见 App.module.scss 的 `.viewport` / `.viewportContent`）。
+     */}
+    <ScrollArea className={styles.viewport}>
+      {/* 整页内容至少 1000px 宽：窄窗时由这层横向滚，而不是让文档出原生横条 */}
+      <div className={styles.viewportContent}>
+        {/* 懒加载子页面时先铺一块纸色底，避免白屏闪烁 */}
+        <Suspense fallback={<div className={styles.fallback} />}>
+          <Routes>
+            <Route path="/" element={<HomePage />} />
+            <Route path="/grammar" element={<GrammarPage />} />
+            <Route path="/test" element={<TestPage />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </Suspense>
+      </div>
+    </ScrollArea>
   </BrowserRouter>
 );
 

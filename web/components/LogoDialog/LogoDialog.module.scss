@@ -40,11 +40,14 @@
 }
 
 /* 卡最宽 560px：示意图横向 40 个单位时，标记本身落在约 360px 宽，比例看得清 */
+/*
+ * 卡片：内容多时在卡里滚，滚动交给 `ScrollArea`（宿主就是这张卡）——
+ * 不再写 `overflow-y`，让 OverlayScrollbars 画那条统一的条子。
+ */
 .dialog {
   width: 100%;
   max-width: 560px;
   max-height: calc(100vh - 48px);
-  overflow-y: auto;
   padding: 26px 28px 28px;
   border: 1px solid t.$line-strong;
   border-radius: 16px;

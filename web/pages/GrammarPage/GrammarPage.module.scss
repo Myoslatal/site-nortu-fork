@@ -1,0 +1,660 @@
+@use "../../styles/tokens" as t;
+
+/*
+ * 语法页：左边一列篇目、右边一块纸。
+ *
+ * 只做桌面（全站本来就 min-width: 1000px），所有尺寸写死 px，不做响应式。
+ * 整页钉在一屏里，左右两栏各自滚自己的滚动条——翻篇时标题栏不动，读长文的
+ * 时候也始终知道自己在哪一篇。
+ */
+
+$sidebar-width: 248px;
+$paper-max: 760px;
+
+.page {
+  position: relative;
+  display: flex;
+  height: 100vh;
+  height: 100dvh;
+  flex-direction: column;
+  padding: 28px 40px 32px;
+  background-color: t.$paper;
+  color: t.$ink-1;
+  /* 整页不滚：滚动交给左右两栏，页头固定 */
+  overflow: hidden;
+}
+
+/* 内容层：压在点阵底之上 */
+.shell {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  max-width: 1240px;
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 14px;
+}
+
+/* 回首页：与 TestPage 的描边按钮同一套灰阶，尺寸收成方形 */
+.back {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid t.$line-strong;
+  border-radius: 10px;
+  background-color: t.$surface;
+  color: t.$ink-2;
+  transition:
+    background-color 200ms,
+    border-color 200ms,
+    color 200ms;
+
+  &:hover {
+    border-color: t.$ink-5;
+    background-color: t.$paper;
+    color: t.$ink-1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid t.$ink-3;
+    outline-offset: 2px;
+  }
+}
+
+/* 页头标题：常规字重，不加英文副题、不报篇数 */
+.heading {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 34px;
+  letter-spacing: 0.02em;
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  gap: 24px;
+}
+
+/* ── 左栏：篇目卡 ──────────────────────────────────────────────────────── */
+
+/*
+ * 左列的滚动宿主：只定宽（高度由 `.body` 拉伸），滚动交给 ScrollArea。
+ * 宿主自己的 flex / gap 传不到卡片上——组件会把子元素包进 `.os-viewport`，
+ * 所以「一列 + 间隙」写在下面那层 `.sidebarList` 里。
+ */
+.sidebar {
+  flex: none;
+  width: $sidebar-width;
+  min-height: 0;
+  overscroll-behavior: contain;
+}
+
+/* 卡片列：篇目多了自己滚，不把整页撑出滚动条 */
+.sidebarList {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  /* 卡片别贴着那条浮出来的手柄 */
+  padding-right: 6px;
+}
+
+/* 篇目卡：浅底 + 细描边，选中翻成深底（首页那套深色卡片的反相用法） */
+.card {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid t.$line-strong;
+  border-radius: 10px;
+  background-color: t.$surface;
+  color: t.$ink-1;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color 180ms,
+    border-color 180ms,
+    color 180ms;
+
+  &:hover {
+    border-color: t.$ink-5;
+    background-color: t.$paper;
+  }
+
+  &:focus-visible {
+    outline: 2px solid t.$ink-3;
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * 旧入口卡：条目本身是外链，字压一档灰——它和上面的稿子不是一类东西，
+ * 但版式、选中态都沿用同一张卡。
+ */
+.cardAux {
+  color: t.$ink-2;
+}
+
+/* 稿子与旧入口之间的一根浅线 */
+.sidebarDivider {
+  flex: none;
+  height: 1px;
+  margin: 6px 2px;
+  background-color: t.$line-strong;
+}
+
+/* 选中态：浅灰底 + 深字，描边压到比 hover（$ink-5）再深一档，边框要认得出来 */
+.cardActive {
+  border-color: t.$ink-4;
+  background-color: t.$line;
+  color: t.$ink-1;
+
+  &:hover {
+    border-color: t.$ink-3;
+    background-color: t.$line-strong;
+  }
+
+  .cardIcon {
+    color: t.$ink-3;
+  }
+}
+
+/* 旧入口卡前面那枚外链图标 */
+.cardIcon {
+  display: flex;
+  flex: none;
+  color: t.$ink-4;
+}
+
+.cardTitle {
+  min-width: 0;
+  /* 特别长的篇名一行放不下就折行，不省略——省略了就认不出是哪一篇 */
+  overflow-wrap: anywhere;
+}
+
+/* ── 右栏：纸 ──────────────────────────────────────────────────────────── */
+
+/*
+ * 右栏的滚动宿主：边框与底色钉在宿主上（滚动时不动），留白放到内层——
+ * 这样滚动条贴着纸的边缘浮出来，而不是缩在留白里面。
+ */
+.paper {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  border: 1px solid t.$line-strong;
+  border-radius: 16px;
+  background-color: t.$surface;
+  overscroll-behavior: contain;
+}
+
+/* 纸里那一层：只负责留白，跟着内容长 */
+.paperMain {
+  padding: 44px 52px 64px;
+}
+
+.article {
+  max-width: $paper-max;
+  margin: 0 auto;
+}
+
+/*
+ * 文章标题：不用 700（Nozu 只有 400，拉丁会走合成加粗、中文落到系统字体拿真加粗，
+ * 两边粗细对不齐），改成 400 + 0.4px 描边，整体厚一点但两边一致。
+ */
+.docTitle {
+  margin: 0 0 22px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid t.$line;
+  font-size: 28px;
+  font-weight: 400;
+  line-height: 40px;
+  letter-spacing: 0.02em;
+  -webkit-text-stroke: 0.4px currentColor;
+}
+
+/* ── workbuddy链接版：说明 + 两列跳转卡 ─────────────────────────────────── */
+
+.linkNote {
+  margin: 0 0 20px;
+  color: t.$ink-3;
+  font-size: 14px;
+  line-height: 24px;
+}
+
+.linkGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* 跳转卡：浅底细描边，与左列篇目卡同一套；这里只是入口，不是正文 */
+.linkCard {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid t.$line-strong;
+  border-radius: 12px;
+  background-color: t.$surface;
+  color: t.$ink-1;
+  text-decoration: none;
+  user-select: none;
+  transition:
+    background-color 200ms,
+    border-color 200ms,
+    box-shadow 200ms;
+
+  &:hover {
+    background-color: t.$paper;
+    border-color: t.$ink-5;
+    box-shadow: 0 4px 12px rgba(19, 19, 19, 0.1);
+
+    .linkIcon {
+      color: t.$ink-1;
+      transform: translateX(2px);
+    }
+  }
+
+  &:focus-visible {
+    outline: 2px solid t.$ink-3;
+    outline-offset: 2px;
+  }
+}
+
+.linkTitle {
+  min-width: 0;
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0.02em;
+  overflow-wrap: anywhere;
+}
+
+.linkIcon {
+  flex: none;
+  color: t.$ink-4;
+  transition:
+    color 200ms,
+    transform 200ms;
+}
+
+/* ── 正文 ──────────────────────────────────────────────────────────────── */
+
+/*
+ * 稿纸正文：字号按桌面阅读尺寸定；语块摊成正文、字号 = 父级，
+ * 散字（非语块）小一档、浅一档。
+ */
+.doc {
+  color: t.$ink-1;
+  font-size: 18px;
+  line-height: 29px;
+  /* 语块内部靠真正的空格字符排，这里保留它们 */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* 一段 = 一块：空段落靠 min-height 撑出一行（跟着行高写） */
+.block {
+  min-height: 29px;
+}
+
+.block + .block {
+  margin-top: 8px;
+}
+
+/* 散字：比语块浅一档、小一档（14 / 15 的比例，改用 em 跟着父级缩） */
+.plain {
+  color: t.$ink-2;
+  font-size: 0.9333em;
+}
+
+/* 散字挨着语块的那一侧补一点外边距（间距记在散字身上，语块本身不带外边距） */
+.plainAfterChip {
+  margin-left: 0.2857em;
+}
+
+.plainBeforeChip {
+  margin-right: 0.2857em;
+}
+
+/* ── 正文里的词与词条卡 ──────────────────────────────────────────────── */
+
+/*
+ * 一枚词：外形与正文完全一致（字号、字距、行高都继承），只多一条**透明**下划线；
+ * 悬停 / 卡片打开时把下划线的颜色放出来——这样「哪些字可以查」不看也能摸出来，
+ * 又不至于满篇都是线。
+ */
+.word {
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  line-height: inherit;
+  white-space: inherit;
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 1px;
+  /* 线别贴着字的腿 */
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+
+  &:hover,
+  &[data-open] {
+    text-decoration-color: t.$ink-3;
+  }
+
+  &:focus-visible {
+    outline: 2px solid t.$ink-3;
+    outline-offset: 2px;
+  }
+}
+
+/*
+ * 词条卡：白底 + 细描边（词形 / 类型 / #id / 读音 / 释义 / 用法块）。
+ *
+ * `pointer-events: none` 是必须的：鼠标从词划向卡片时不该被卡片顶住——卡片本身不可交互，
+ * 留住指针只会让人觉得点不动。底色与描边色写在这一层，箭头靠 `inherit` 取同一份。
+ */
+.wordCard {
+  box-sizing: border-box;
+  max-width: 260px;
+  padding: 8px 10px 10px;
+  border: 1px solid t.$line-strong;
+  border-radius: 10px;
+  background-color: t.$surface;
+  box-shadow: 0 8px 24px rgba(19, 19, 19, 0.14);
+  pointer-events: none;
+}
+
+.wordHead {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.wordForm {
+  min-width: 0;
+  color: t.$ink-1;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 19px;
+  letter-spacing: 0.05em;
+  overflow-wrap: anywhere;
+}
+
+/* 类型小标签：按基线对齐会跟着下沉一截，改为在词形这一行里居中 */
+.wordType {
+  flex: none;
+  align-self: center;
+  padding: 0 5px;
+  border-radius: 3px;
+  background-color: t.$paper;
+  color: t.$ink-3;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* 词条 id：贴右边，等宽数字，最浅一档 */
+.wordId {
+  flex: none;
+  margin-left: auto;
+  color: t.$ink-5;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 词形以下整体左缩进：与词形是「悬挂缩进」的错位关系 */
+.wordBody {
+  margin-top: 2px;
+  padding-left: 10px;
+}
+
+.wordPronunciation {
+  color: t.$ink-4;
+  font-size: 11.5px;
+  line-height: 15px;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.wordDefinition {
+  color: t.$ink-2;
+  font-size: 12.5px;
+  line-height: 18px;
+  overflow-wrap: anywhere;
+}
+
+/* 空释义：同一套字号行高，只换颜色与斜体 */
+.wordEmpty {
+  color: t.$ink-4;
+  font-style: italic;
+}
+
+/* 用法块：左边再溢出一点，让块里的字与释义左对齐；换行照原文保留 */
+.wordDetail {
+  margin-top: 3px;
+  margin-left: -3px;
+  padding: 3px;
+  border-radius: 3px;
+  background-color: t.$paper;
+  color: t.$ink-3;
+  font-size: 11.5px;
+  line-height: 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ── 语法树关系图 ──────────────────────────────────────────────────────── */
+
+/*
+ * 图的外框：只包住图本身（`fit-content`），装不下时框内横向滚动——
+ * 宁可滚，也不把字缩成蚂蚁。底色比纸再淡一档，图里的卡片才浮得出来。
+ */
+/*
+ * 关系图的圆角矩形：这一层就是 ScrollArea 的宿主。
+ * 图比正文列宽时框内横向滚动（纵向裁掉，高度就是图本身的高度）——
+ * 滚动条由 OverlayScrollbars 画，所以这里不写 `overflow`，也不写 `::-webkit-scrollbar`。
+ */
+.graph {
+  box-sizing: border-box;
+  width: fit-content;
+  max-width: 100%;
+  margin: 6px 0;
+  border: 1px solid t.$line;
+  border-radius: 12px;
+  background-color: #fafafa;
+}
+
+/* 内边距垫在这一层（放在滚动框上不算进可滚动宽度，滚到底时最后一张卡会贴边） */
+.graphPad {
+  position: relative;
+}
+
+/* 排版的坐标系：卡片绝对定位在这一层里 */
+.graphPlane {
+  position: absolute;
+}
+
+/* 连线层：铺满整张纸，不吃指针 */
+.graphEdges {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.graphEdge {
+  stroke: t.$ink-5;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+/*
+ * 一张节点卡片：宽度跟着内容走，写长了到 300px 封顶后折行，高度自然被行数撑开；
+ * 组件量一遍实际宽高再拿去排连线。
+ */
+.syntaNode {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  box-sizing: border-box;
+  width: max-content;
+  max-width: 300px;
+  padding: 9px 11px;
+  border: 1.5px solid t.$line-strong;
+  border-radius: 9px;
+  background-color: t.$surface;
+}
+
+/*
+ * 核心节点：不用图标，底色上铺一层斜线（走向「/」），比边框细、更浅一档，周期 7px。
+ * 只叠 `background-image`：底色仍是白，类型角标自带不透明白底，不会跟纹路混色。
+ */
+.syntaNode[data-core="true"] {
+  background-image: repeating-linear-gradient(
+    135deg,
+    t.$line 0,
+    t.$line 1px,
+    transparent 1px,
+    transparent 7px
+  );
+}
+
+/*
+ * 类型字母：压在卡片左上角那个角上（一半探出卡外），不占版面。
+ * 不透明白底是必须的——核心节点铺着斜线，半透明会透出来。
+ */
+.syntaType {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 1;
+  min-width: 17px;
+  padding: 0 4px;
+  transform: translate(-50%, -50%);
+  border: 1px solid t.$line-strong;
+  border-radius: 4px;
+  background-color: t.$surface;
+  color: t.$ink-2;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 15px;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+}
+
+/* 卡片上的字：一行装得下就一行，装不下就折行 */
+.syntaText {
+  overflow: hidden;
+  color: t.$ink-1;
+  font-size: 14px;
+  line-height: 20px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 卡片上的释义：比节点字小两档、淡一档，跟在字下面 */
+.syntaMeaning {
+  overflow: hidden;
+  color: t.$ink-3;
+  font-size: 11.5px;
+  line-height: 16px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+/* 斜线说不出话，读屏软件得另有一句：视觉上收成 1×1 并裁掉，但仍在无障碍树里 */
+.syntaCoreTag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* 一个节点一个字都没有时的占位词（`ungn`）：与语块空态同一档灰 */
+.syntaEmpty {
+  color: t.$ink-4;
+}
+
+/* ── 空态 ──────────────────────────────────────────────────────────────── */
+
+.empty {
+  display: flex;
+  height: 100%;
+  min-height: 360px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  text-align: center;
+}
+
+.emptyTitle {
+  margin: 0;
+  color: t.$ink-2;
+  font-size: 20px;
+  line-height: 30px;
+}
+
+.emptyNote {
+  max-width: 460px;
+  margin: 0;
+  color: t.$ink-3;
+  font-size: 14px;
+  line-height: 26px;
+}
+
+.emptyFile {
+  margin: 4px 0 0;
+  color: t.$ink-4;
+  font-size: 13px;
+  line-height: 22px;
+  letter-spacing: 0.04em;
+}
+
+/* 行内代码：纸色底 + 细描边，用来点出路径 */
+.code {
+  margin: 0 4px;
+  padding: 1px 6px;
+  border: 1px solid t.$line-strong;
+  border-radius: 6px;
+  background-color: t.$paper;
+  color: t.$ink-2;
+  font-size: 0.92em;
+}

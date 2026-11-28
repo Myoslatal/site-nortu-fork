@@ -1,0 +1,69 @@
+/*
+ * 全站唯一那条滚动条：透明轨道 + 一枚灰手柄，移开鼠标就收。
+ *
+ * 尺寸按桌面固定 px 写死，不做单位换算：
+ *   总槽宽 20px、两侧各留 4px ⇒ 手柄 12px；悬停收成 3px ⇒ 手柄 14px；
+ *   手柄圆角 3px、最短 40px；轨道完全透明，只有手柄浮在内容边上。
+ *
+ * 颜色只用站里那阶墨色（`$ink-1`）的透明度，不引入新色号：
+ * 默认 0.5、悬停 0.62、按下 0.74，与站内其它交互的深浅节奏一致。
+ *
+ * 用法：`.scrollbar` 只该由 `ScrollArea` 挂到 OverlayScrollbars 的宿主上，别手工往
+ * 普通元素上贴——没有 `.os-scrollbar` 子节点时它什么也不做。
+ */
+.scrollbar {
+  :global {
+    .os-scrollbar {
+      --os-size: 20px;
+      --os-padding-perpendicular: 4px;
+      --os-padding-axis: 3px;
+      --os-handle-perpendicular-size-hover: 100%;
+      --os-handle-perpendicular-size-active: 100%;
+
+      /* 轨道完全透明：看着只有一条手柄浮在边上 */
+      --os-track-border-radius: 3px;
+      --os-track-bg: transparent;
+      --os-track-bg-hover: transparent;
+      --os-track-bg-active: transparent;
+      --os-track-border: none;
+      --os-track-border-hover: none;
+      --os-track-border-active: none;
+
+      /* 手柄：小圆角矩形 */
+      --os-handle-border-radius: 3px;
+      --os-handle-bg: rgba(19, 19, 19, 0.5);
+      --os-handle-bg-hover: rgba(19, 19, 19, 0.62);
+      --os-handle-bg-active: rgba(19, 19, 19, 0.74);
+      --os-handle-border: none;
+      --os-handle-border-hover: none;
+      --os-handle-border-active: none;
+      --os-handle-min-size: 40px;
+      --os-handle-perpendicular-size: 100%;
+
+      /* 这条滚动条不做淡入淡出的补间：出现 / 消失都是即时的（与站内一致） */
+      transition: none !important;
+
+      /* 悬停时手柄加粗 2px：摸到了会变实，指针也跟着换 */
+      &:hover {
+        --os-padding-perpendicular: 3px;
+        cursor: pointer;
+        transition: none !important;
+      }
+    }
+
+    .os-scrollbar-handle,
+    .os-scrollbar-handle:hover,
+    .os-scrollbar-track,
+    .os-scrollbar-track:hover {
+      transition: none !important;
+    }
+  }
+}
+
+/*
+ * 触屏退化：不挂 OverlayScrollbars，宿主自己滚，滚动条交给系统。
+ * 只补 `overflow`，宽高 / 留白 / 圆角都还在各自的 module 里，版面不跟着变。
+ */
+.native {
+  overflow: auto;
+}

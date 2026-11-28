@@ -1,0 +1,42 @@
+/*
+ * 无样式浮层：只管「钉在锚点旁边」与层级，外观全部由调用方经 `className` 给。
+ * 定位（top / left）在 JS 里按锚点矩形算好后写在行内，这里不参与。
+ */
+.popover {
+  position: fixed;
+  z-index: 70;
+}
+
+/*
+ * 箭头：一枚旋转 45° 的方块，中心压在浮层朝向锚点的那条边上。
+ * 底色与描边色走行内 `inherit`（取自浮层自身），这里只给形状与那两条边。
+ */
+.arrow {
+  position: absolute;
+  box-sizing: border-box;
+  border-style: solid;
+  border-width: 0;
+  transform: rotate(45deg);
+}
+
+/* 浮层在下方 / 上方时，箭头贴下缘 / 上缘，画朝外的两条边 */
+.arrowBottom {
+  border-top-width: 1px;
+  border-left-width: 1px;
+}
+
+.arrowTop {
+  border-bottom-width: 1px;
+  border-right-width: 1px;
+}
+
+/* 浮层在右 / 左时，箭头贴右缘 / 左缘 */
+.arrowRight {
+  border-left-width: 1px;
+  border-bottom-width: 1px;
+}
+
+.arrowLeft {
+  border-top-width: 1px;
+  border-right-width: 1px;
+}
