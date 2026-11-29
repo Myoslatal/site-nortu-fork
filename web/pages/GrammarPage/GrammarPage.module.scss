@@ -1,15 +1,23 @@
 @use "../../styles/tokens" as t;
 
 /*
- * 语法页：左边一列篇目、右边一块纸。
+ * 语法页：顶一条深色页头，下面左边 200px 一列篇目（深底浅字），右边是 800px 宽的
+ * 一列（卡片 752px + 左右各 24px 留白），在剩余宽度里水平居中。窗口窄过 1000px
+ * （200 + 800）时右栏横向滚动，而不是把这列压窄。
  *
  * 只做桌面（全站本来就 min-width: 1000px），所有尺寸写死 px，不做响应式。
- * 整页钉在一屏里，左右两栏各自滚自己的滚动条——翻篇时标题栏不动，读长文的
+ * 整页钉在一屏里，左右两栏各自滚自己的滚动条——翻篇时页头不动，读长文的
  * 时候也始终知道自己在哪一篇。
  */
 
-$sidebar-width: 248px;
-$paper-max: 760px;
+$sidebar-width: 200px;
+/* 右栏那一列 800px：卡片 752px，两侧各留 24px 给点阵 */
+$column-width: 800px;
+$card-width: 752px;
+$card-radius: 16px;
+$header-bg: #333333;
+/* 左列底色：比页头浅一档，两块深色的层次才分得开 */
+$sidebar-bg: #3b3b3b;
 
 .page {
   position: relative;
@@ -17,114 +25,186 @@ $paper-max: 760px;
   height: 100vh;
   height: 100dvh;
   flex-direction: column;
-  padding: 28px 40px 32px;
   background-color: t.$paper;
   color: t.$ink-1;
   /* 整页不滚：滚动交给左右两栏，页头固定 */
   overflow: hidden;
 }
 
-/* 内容层：压在点阵底之上 */
-.shell {
+/* 页头：深底浅字、通栏；左边是品牌（logo + 自由语），紧跟着站内导航 */
+.header {
   position: relative;
   z-index: 1;
   display: flex;
-  width: 100%;
-  max-width: 1240px;
-  height: 100%;
-  min-height: 0;
-  margin: 0 auto;
-  flex-direction: column;
-  gap: 20px;
+  flex: none;
+  align-items: center;
+  gap: 28px;
+  height: 56px;
+  /* 左边距对齐左列文字的左缘：12 列表留白 + 12 卡片内边距 */
+  padding: 0 24px 0 24px;
+  background-color: $header-bg;
+  color: t.$ink-dark-1;
 }
 
-.header {
+/* 品牌外面那层 h1：只是个语义容器，不参与排版 */
+.brandHeading {
+  margin: 0;
+  font-size: inherit;
+  font-weight: 400;
+  line-height: inherit;
+}
+
+/* 品牌：标记与「Nortu」垂直居中对齐 */
+.brand {
   display: flex;
   flex: none;
   align-items: center;
-  gap: 14px;
-}
-
-/* 回首页：与 TestPage 的描边按钮同一套灰阶，尺寸收成方形 */
-.back {
-  display: flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  border: 1px solid t.$line-strong;
-  border-radius: 10px;
-  background-color: t.$surface;
-  color: t.$ink-2;
-  transition:
-    background-color 200ms,
-    border-color 200ms,
-    color 200ms;
+  gap: 10px;
+  color: t.$ink-dark-1;
+  text-decoration: none;
+  transition: opacity 160ms;
 
   &:hover {
-    border-color: t.$ink-5;
-    background-color: t.$paper;
-    color: t.$ink-1;
+    opacity: 0.8;
   }
 
   &:focus-visible {
-    outline: 2px solid t.$ink-3;
+    outline: 2px solid t.$ink-dark-2;
+    outline-offset: 4px;
+    border-radius: 4px;
+  }
+}
+
+.brandLogo {
+  display: block;
+  width: 29px;
+  height: 23px;
+}
+
+.brandName {
+  font-size: 21px;
+  font-weight: 400;
+  line-height: 28px;
+  letter-spacing: 0.02em;
+}
+
+/* 站内导航：首页 / 语法；只有当前页那一项带底色 */
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.navLink {
+  padding: 6px 12px;
+  border-radius: 8px;
+  color: t.$ink-dark-2;
+  font-size: 15px;
+  line-height: 22px;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 180ms,
+    color 180ms;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: t.$ink-dark-1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid t.$ink-dark-2;
     outline-offset: 2px;
   }
 }
 
-/* 页头标题：常规字重，不加英文副题、不报篇数 */
-.heading {
-  margin: 0;
-  font-size: 24px;
-  font-weight: 400;
-  line-height: 34px;
-  letter-spacing: 0.02em;
+/* 当前页：浅底 + 更亮的字，与左列选中态同一套 */
+.navLinkActive {
+  background-color: rgba(255, 255, 255, 0.14);
+  color: t.$ink-dark-1;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.18);
+  }
 }
 
+/* 页头以下：左列 + 正文，两块各自铺满剩下的高度 */
 .body {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex: 1;
   min-height: 0;
-  gap: 24px;
 }
 
-/* ── 左栏：篇目卡 ──────────────────────────────────────────────────────── */
+/* ── 左栏：篇目卡（深底浅字） ──────────────────────────────────────────── */
 
 /*
- * 左列的滚动宿主：只定宽（高度由 `.body` 拉伸），滚动交给 ScrollArea。
- * 宿主自己的 flex / gap 传不到卡片上——组件会把子元素包进 `.os-viewport`，
- * 所以「一列 + 间隙」写在下面那层 `.sidebarList` 里。
+ * 左列：定宽 240px（高度由 `.body` 拉伸），一竖两段——
+ * 上面是篇目滚动区（篇目再多也只在这里滚），下面钉住旧入口那张卡。
  */
 .sidebar {
+  display: flex;
   flex: none;
+  flex-direction: column;
   width: $sidebar-width;
+  min-height: 0;
+  background-color: $sidebar-bg;
+
+  /*
+   * 站里那条手柄是墨色的，压在这块深底上几乎看不见，这里换一份浅色的。
+   * `div` 那半截只为抬一级优先级，压过 ScrollArea 皮肤里的默认色。
+   */
+  :global(div.os-scrollbar) {
+    --os-handle-bg: rgba(245, 245, 245, 0.38);
+    --os-handle-bg-hover: rgba(245, 245, 245, 0.54);
+    --os-handle-bg-active: rgba(245, 245, 245, 0.66);
+  }
+}
+
+/* 篇目滚动区：吃满剩下的高度，再多也只在这里滚 */
+.sidebarScroll {
+  flex: 1;
   min-height: 0;
   overscroll-behavior: contain;
 }
 
-/* 卡片列：篇目多了自己滚，不把整页撑出滚动条 */
+/* 卡片列：内边距写在这里，宿主被 ScrollArea 接管后 flex / gap 传不下来 */
 .sidebarList {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  /* 卡片别贴着那条浮出来的手柄 */
-  padding-right: 6px;
+  /* 条与条紧挨着，不留竖直缝 */
+  gap: 0;
+  padding: 12px;
 }
 
-/* 篇目卡：浅底 + 细描边，选中翻成深底（首页那套深色卡片的反相用法） */
+/*
+ * 底部那格：旧入口固定钉在左下角，篇目怎么滚都不动。
+ * 底色比左列再深一档（与页头同色），把这一格和上面的篇目从视觉上分开。
+ */
+.sidebarFoot {
+  flex: none;
+  /* 上下 16px、左右 12px：左右那一档要留给文字对齐 */
+  padding: 16px 12px;
+  background-color: $header-bg;
+}
+
+/*
+ * 篇目卡：默认什么也不画，悬停只浮一层浅底，选中态只多一层更亮的底——
+ * 三档都不画边框。
+ */
 .card {
   display: flex;
   flex: none;
   align-items: center;
   gap: 10px;
   width: 100%;
-  padding: 12px 14px;
-  border: 1px solid t.$line-strong;
-  border-radius: 10px;
-  background-color: t.$surface;
-  color: t.$ink-1;
+  padding: 10px 12px;
+  border: none;
+  border-radius: 8px;
+  background-color: transparent;
+  color: t.$ink-dark-2;
   font-family: inherit;
   font-size: 15px;
   line-height: 22px;
@@ -133,57 +213,56 @@ $paper-max: 760px;
   user-select: none;
   transition:
     background-color 180ms,
-    border-color 180ms,
     color 180ms;
 
   &:hover {
-    border-color: t.$ink-5;
-    background-color: t.$paper;
+    background-color: rgba(255, 255, 255, 0.08);
+    color: t.$ink-dark-1;
   }
 
   &:focus-visible {
-    outline: 2px solid t.$ink-3;
+    outline: 2px solid t.$ink-dark-2;
     outline-offset: 2px;
   }
 }
 
-/*
- * 旧入口卡：条目本身是外链，字压一档灰——它和上面的稿子不是一类东西，
- * 但版式、选中态都沿用同一张卡。
- */
-.cardAux {
-  color: t.$ink-2;
-}
-
-/* 稿子与旧入口之间的一根浅线 */
-.sidebarDivider {
-  flex: none;
-  height: 1px;
-  margin: 6px 2px;
-  background-color: t.$line-strong;
-}
-
-/* 选中态：浅灰底 + 深字，描边压到比 hover（$ink-5）再深一档，边框要认得出来 */
+/* 选中态：只有背景，不描边 */
 .cardActive {
-  border-color: t.$ink-4;
-  background-color: t.$line;
-  color: t.$ink-1;
+  background-color: rgba(255, 255, 255, 0.14);
+  color: t.$ink-dark-1;
 
   &:hover {
-    border-color: t.$ink-3;
-    background-color: t.$line-strong;
-  }
-
-  .cardIcon {
-    color: t.$ink-3;
+    background-color: rgba(255, 255, 255, 0.18);
   }
 }
 
-/* 旧入口卡前面那枚外链图标 */
-.cardIcon {
-  display: flex;
-  flex: none;
-  color: t.$ink-4;
+/*
+ * 左下角那条旧入口：只是文字，不带按钮外观——
+ * 没有上下内边距、没有底色、也没有选中态；左边留 12px 与上面的篇目文字对齐。
+ */
+.auxLink {
+  display: block;
+  width: 100%;
+  padding: 0 0 0 12px;
+  border: none;
+  background: none;
+  color: t.$ink-dark-2;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 22px;
+  text-align: left;
+  cursor: pointer;
+  user-select: none;
+  transition: color 180ms;
+
+  &:hover {
+    color: t.$ink-dark-1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid t.$ink-dark-2;
+    outline-offset: 2px;
+  }
 }
 
 .cardTitle {
@@ -192,48 +271,94 @@ $paper-max: 760px;
   overflow-wrap: anywhere;
 }
 
-/* ── 右栏：纸 ──────────────────────────────────────────────────────────── */
+/* ── 右栏：正文列 ──────────────────────────────────────────────────────── */
 
 /*
- * 右栏的滚动宿主：边框与底色钉在宿主上（滚动时不动），留白放到内层——
- * 这样滚动条贴着纸的边缘浮出来，而不是缩在留白里面。
+ * 右栏的滚动宿主：宽高吃满剩余空间，横向纵向都由它滚。
+ * 这里**不铺底色**——卡片以外的地方要让整页那张点阵透上来。
  */
 .paper {
   flex: 1;
   min-width: 0;
   min-height: 0;
-  border: 1px solid t.$line-strong;
-  border-radius: 16px;
-  background-color: t.$surface;
   overscroll-behavior: contain;
 }
 
-/* 纸里那一层：只负责留白，跟着内容长 */
-.paperMain {
-  padding: 44px 52px 64px;
-}
-
-.article {
-  max-width: $paper-max;
-  margin: 0 auto;
+/*
+ * 右栏的排版轨：正文卡居中；装得下就摆在一列 800px 的正中间，
+ * 装不下（窗口窄过 200 + 800 = 1000）时它自己撑住 800px，于是横向滚动而卡片不被压窄。
+ * 上下那 20px 内边距就是卡片之外露出来的点阵。
+ */
+.paperTrack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  min-width: $column-width;
+  padding: 20px 0;
 }
 
 /*
- * 文章标题：不用 700（Nozu 只有 400，拉丁会走合成加粗、中文落到系统字体拿真加粗，
- * 两边粗细对不齐），改成 400 + 0.4px 描边，整体厚一点但两边一致。
+ * 正文卡上方的横条卡：第一行面包屑、第二行本篇标题。
+ * 与正文卡同宽同圆角的白底，左内边距对齐正文；两卡之间留 12px 露出点阵。
+ */
+.docHead {
+  flex: none;
+  box-sizing: border-box;
+  width: $card-width;
+  margin-bottom: 12px;
+  padding: 16px 24px;
+  border-radius: $card-radius;
+  background-color: t.$surface;
+}
+
+/*
+ * 面包屑：横条卡第一行定位提示——只是展示，不可点、没有下划线；
+ * 比正文小一档、浅一档，形如「自由语 > 语法」。
+ */
+.breadcrumb {
+  margin: 0;
+  color: t.$ink-3;
+  font-size: 14px;
+  line-height: 24px;
+  letter-spacing: 0.02em;
+}
+
+/* 分隔符：比两边的字再浅一档，只当记号 */
+.crumbSep {
+  margin: 0 8px;
+  color: t.$ink-5;
+}
+
+/*
+ * 本篇标题：最深的一档字；
+ * 加 0.4px 描边略微加粗（不用 700，Nozu 只有 400，
+ * 拉丁会走合成加粗、中文落到系统字体，两边粗细对不齐）。
  */
 .docTitle {
-  margin: 0 0 22px;
-  padding-bottom: 18px;
-  border-bottom: 1px solid t.$line;
-  font-size: 28px;
-  font-weight: 400;
-  line-height: 40px;
-  letter-spacing: 0.02em;
+  margin: 4px 0 0;
+  color: t.$ink-1;
+  font-size: 24px;
+  line-height: 32px;
   -webkit-text-stroke: 0.4px currentColor;
 }
 
-/* ── workbuddy链接版：说明 + 两列跳转卡 ─────────────────────────────────── */
+/* 正文卡片：宽度固定 752px、纯白圆角；上左右 24px，底部留得宽一些 */
+.paperMain {
+  flex: none;
+  box-sizing: border-box;
+  width: $card-width;
+  padding: 24px 24px 72px;
+  border-radius: $card-radius;
+  background-color: t.$surface;
+}
+
+/* 卡片里的正文：宽度由卡片的内边距决定，不再单独限宽 */
+.article {
+  min-width: 0;
+}
+
+/* ── WorkBuddy链接版：说明 + 两列跳转卡 ─────────────────────────────────── */
 
 .linkNote {
   margin: 0 0 20px;
