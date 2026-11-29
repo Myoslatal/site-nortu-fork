@@ -40,8 +40,11 @@ $sidebar-bg: #3b3b3b;
   align-items: center;
   gap: 28px;
   height: 56px;
-  /* 左边距对齐左列文字的左缘：12 列表留白 + 12 卡片内边距 */
-  padding: 0 24px 0 24px;
+  /*
+   * 左边距对齐左列文字的左缘：12 列表留白 + 12 卡片内边距；
+   * 右边只留 12px，让最右边的联系方式钮更贴边一些。
+   */
+  padding: 0 12px 0 24px;
   background-color: $header-bg;
   color: t.$ink-dark-1;
 }
@@ -126,6 +129,40 @@ $sidebar-bg: #3b3b3b;
 
   &:hover {
     background-color: rgba(255, 255, 255, 0.18);
+  }
+}
+
+/*
+ * 页头最右边的联系方式钮：`margin-left: auto` 把它推到另一端，
+ * 与左侧的品牌 / 导航分开。页头本来就是深底，所以这里不画边框、只用悬停那层浅底，
+ * 和导航项同一套手感；尺寸与导航项等高（34px），在 56px 的页头里垂直居中。
+ */
+.contactButton {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-left: auto;
+  padding: 0;
+  border: none;
+  border-radius: 8px;
+  background-color: transparent;
+  color: t.$ink-dark-2;
+  cursor: pointer;
+  transition:
+    background-color 180ms,
+    color 180ms;
+
+  &:hover {
+    background-color: rgba(255, 255, 255, 0.08);
+    color: t.$ink-dark-1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid t.$ink-dark-2;
+    outline-offset: 2px;
   }
 }
 

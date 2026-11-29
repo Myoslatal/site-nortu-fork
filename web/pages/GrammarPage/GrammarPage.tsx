@@ -12,7 +12,8 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
-import { RiArrowRightLine } from "@remixicon/react";
+import { RiArrowRightLine, RiShareLine } from "@remixicon/react";
+import ContactDialog from "../../components/ContactDialog/ContactDialog.tsx";
 import DotBackground from "../../components/DotBackground/DotBackground.tsx";
 import NortuLogo from "../../components/NortuLogo/NortuLogo.tsx";
 import ScrollArea from "../../components/ScrollArea/ScrollArea.tsx";
@@ -63,6 +64,9 @@ const GrammarPage = () => {
   const [activeKey, setActiveKey] = useState(grammarDocs[0]?.key ?? "");
   /** 稿纸那层滚动框：切篇要把它滚回顶部 */
   const paperRef = useRef<ScrollAreaRef | null>(null);
+  /** 页头最右边的联系方式钮：复用首页那个弹窗 */
+  const [contactOpen, setContactOpen] = useState(false);
+  const closeContact = useCallback(() => setContactOpen(false), []);
 
   /** 词表与页面一起预热：拉到之后各枚语块自己换字 */
   useEffect(() => {
@@ -118,6 +122,16 @@ const GrammarPage = () => {
             );
           })}
         </nav>
+
+        {/* 最右边：联系方式入口，点开复用首页那个弹窗 */}
+        <button
+          type="button"
+          className={styles.contactButton}
+          onClick={() => setContactOpen(true)}
+          aria-label="联系方式"
+        >
+          <RiShareLine size={18} />
+        </button>
       </header>
 
       <div className={styles.body}>
@@ -198,6 +212,8 @@ const GrammarPage = () => {
           </div>
         </ScrollArea>
       </div>
+
+      <ContactDialog open={contactOpen} onClose={closeContact} />
     </div>
   );
 };
