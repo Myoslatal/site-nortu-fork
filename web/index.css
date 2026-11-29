@@ -32,8 +32,9 @@
   html {
     color-scheme: light;
     /*
-     * 这里没有 `min-width`：页面的 1000px 宽度下限定在整页滚动框的内层
-     * （App.module.scss 的 `.viewportContent`），横向溢出由站内滚动条接管。
+     * 这里没有 `min-width`：桌面稿的 1000px 宽度下限定在整页滚动框的内层
+     * （App.module.scss 的 `.viewportContent`），横向溢出由站内滚动条接管；
+     * 999px 以下那层会撤掉下限，按窄屏排版（断点见 styles/_breakpoints.scss）。
      * 挂在文档上会重新长出原生横向滚动条，还会连带挤出一条原生纵向条。
      */
     /*

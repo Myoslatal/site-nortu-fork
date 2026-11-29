@@ -40,7 +40,7 @@ const App = () => (
      * （见 App.module.scss 的 `.viewport` / `.viewportContent`）。
      */}
     <ScrollArea className={styles.viewport}>
-      {/* 整页内容至少 1000px 宽：窄窗时由这层横向滚，而不是让文档出原生横条 */}
+      {/* 桌面端整页内容至少 1000px 宽，窄过 1000 时由这层横向滚；999px 以下撤掉下限、按窄屏排版 */}
       <div className={styles.viewportContent}>
         {/* 懒加载子页面时先铺一块纸色底，避免白屏闪烁 */}
         <Suspense fallback={<div className={styles.fallback} />}>
