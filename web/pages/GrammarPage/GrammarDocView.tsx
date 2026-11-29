@@ -1,5 +1,5 @@
 /**
- * 一篇语法稿的成品形态：标题 + 正文。
+ * 一篇语法稿的成品形态：只有正文（标题与面包屑由页面排在同一张卡片的卡头上）。
  * 正文一块一块摊：段落交给 `RenderSegments`，段落语块直接摊成正文，
  * 语法树块画成关系图。块与块之间就是「换行」——模型里没有换行符，换行即换块。
  */
@@ -10,8 +10,6 @@ import SyntaGraph from "./SyntaGraph";
 
 const GrammarDocView = ({ doc }: { doc: GrammarDoc }) => (
   <article className={styles.article}>
-    <h2 className={styles.docTitle}>{doc.title}</h2>
-
     <div className={styles.doc}>
       {doc.blocks.map((block, blockIndex) => (
         <div key={blockIndex} className={styles.block}>
