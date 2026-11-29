@@ -1,11 +1,15 @@
 @use "../../styles/tokens" as t;
+@use "../../styles/breakpoints" as bp;
 
 /*
  * 语法页：左边一列篇目、右边一块纸。
  *
- * 只做桌面（全站本来就 min-width: 1000px），所有尺寸写死 px，不做响应式。
- * 整页钉在一屏里，左右两栏各自滚自己的滚动条——翻篇时标题栏不动，读长文的
- * 时候也始终知道自己在哪一篇。
+ * 1000px 起沿用桌面像素稿：尺寸写死 px，整页钉在一屏里，左右两栏各自滚自己的
+ * 滚动条——翻篇时标题栏不动，读长文的时候也始终知道自己在哪一篇。
+ *
+ * 999px 以下按全局断点收两档（见 `styles/_breakpoints.scss`）：紧凑档仍是左右
+ * 两栏，只把留白与左列收窄；640px 以下改成上下排——左列收成页头底下一条横排篇目，
+ * 纸面占满剩下的高度。整页依旧不滚，滚的只有篇目条与纸里面。
  */
 
 $sidebar-width: 248px;
@@ -657,4 +661,141 @@ $paper-max: 760px;
   background-color: t.$paper;
   color: t.$ink-2;
   font-size: 0.92em;
+}
+
+/* ── 窄屏 ──────────────────────────────────────────────────────────────── */
+
+/*
+ * 紧凑档（≤999px）：还是左右两栏，只是把桌面留给页边与留白的宽度收回来。
+ * 左列收到 210px：再窄，篇目卡里的字就要到处折行了。
+ */
+@media (max-width: bp.$compact-max) {
+  .page {
+    padding: 20px 24px 24px;
+  }
+
+  .body {
+    gap: 16px;
+  }
+
+  .sidebar {
+    width: 210px;
+  }
+
+  .paperMain {
+    padding: 32px 28px 48px;
+  }
+
+  .docTitle {
+    font-size: 26px;
+    line-height: 38px;
+  }
+}
+
+/*
+ * 手机档（≤640px）：页头、篇目条、纸面三段上下排。
+ * 整页仍钉在 100dvh 上，滚的只有纸里面——页头和篇目条始终留在视野里，
+ * 读长文时切篇不用先滚回页头。
+ *
+ * 左列从竖排列表换成一条横向的篇目条：篇目再多也只占一行高度，
+ * 横向自己滑（滚动机制见 ScrollArea：触屏走原生，桌面窄窗走 OverlayScrollbars）。
+ */
+@media (max-width: bp.$phone-max) {
+  .page {
+    padding: 16px;
+  }
+
+  .shell {
+    gap: 12px;
+  }
+
+  .heading {
+    font-size: 20px;
+    line-height: 28px;
+  }
+
+  .body {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  /*
+   * 篇目条的高度刚好一行：卡片 40px + 上下各 4px。
+   * 上下那 4px 好让键盘焦点描边（比卡片外扩 4px）正好落在这一条里；
+   * 高度也只够一行，条内不能冒出纵向滚动条。
+   */
+  .sidebar {
+    width: 100%;
+    height: 48px;
+  }
+
+  .sidebarList {
+    flex-direction: row;
+    gap: 8px;
+    padding: 4px 0;
+  }
+
+  /* 横排时卡片按内容定宽、不折行；长篇名交给整条横向滑，不把字压成多行 */
+  .card {
+    box-sizing: border-box;
+    flex: none;
+    width: auto;
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 15px;
+    white-space: nowrap;
+  }
+
+  /* 分界的横线改竖线：前后两段现在是左右相邻，横线会看成两张卡的底边 */
+  .sidebarDivider {
+    width: 1px;
+    height: 20px;
+    margin: 0 2px;
+    align-self: center;
+  }
+
+  .paperMain {
+    padding: 20px 16px 40px;
+  }
+
+  .docTitle {
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    font-size: 22px;
+    line-height: 32px;
+  }
+
+  .doc {
+    font-size: 17px;
+    line-height: 28px;
+  }
+
+  /* 空段落要靠 min-height 撑出一行：行高改了这里得跟着改 */
+  .block {
+    min-height: 28px;
+  }
+
+  /*
+   * 词条卡最宽也只到「视口宽减 24px」：贴着屏幕边的词，卡片被 Popover 贴边
+   * 推回来之后也还在屏幕里，不会顶出横向滚动。
+   */
+  .wordCard {
+    max-width: min(260px, calc(100vw - 24px));
+  }
+
+  /* 跳转卡单列：两列的话长标题每行只剩几个字，折得看不出标题 */
+  .linkGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .empty {
+    min-height: 240px;
+  }
+
+  /* 空态说明里可能带长路径：允许在任意处断开，别把纸撑出横向滚动 */
+  .emptyNote,
+  .emptyFile {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
 }

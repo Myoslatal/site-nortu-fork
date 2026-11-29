@@ -4,8 +4,8 @@
  * 根在上、叶子在下；卡片宽高跟着内容走（先量再排）；连线从父卡底边中点竖着下去、
  * 拐个弯接到子卡顶边中点；类型角标压在每个节点的左上角，核心节点铺一层斜线。
  *
- * 本站是固定 px 的桌面页，没有设计单位缩放：量到多少 px 就排多少 px。
- * 图比正文列宽时**框内横向滚动**，不缩字（缩了就看不清了）。
+ * 本站用固定 px 排版，没有设计单位缩放：量到多少 px 就排多少 px。
+ * 图比正文列宽时（窄屏上常是）**框内横向滚动**，不缩字（缩了就看不清了）。
  */
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import ScrollArea from "../../components/ScrollArea/ScrollArea.tsx";
