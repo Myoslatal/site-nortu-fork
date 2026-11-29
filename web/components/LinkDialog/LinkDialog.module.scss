@@ -1,4 +1,5 @@
 @use "../../styles/tokens" as t;
+@use "../../styles/breakpoints" as bp;
 
 /*
  * 合并卡弹窗：整页压暗一层，正中一块白卡。
@@ -120,13 +121,6 @@
   margin-top: 18px;
 }
 
-/* 窄屏一列放不下两条并排，退回单列 */
-@media (max-width: 480px) {
-  .list {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 /* 有说明时说明已经隔开了距离，列表不用再顶一层 */
 .note + .list {
   margin-top: 12px;
@@ -175,6 +169,48 @@
   transition:
     color 180ms,
     transform 180ms;
+}
+
+/*
+ * 紧凑档（641–999px）：遮罩留白收一档，卡的 max-height 同步减去两档留白；
+ * 跳转条仍排两列——641px 时单列还有 228px，两条短文案并排不挤。
+ */
+@media (max-width: bp.$compact-max) {
+  .overlay {
+    padding: 16px;
+  }
+
+  .dialog {
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+  }
+}
+
+/*
+ * 手机档（≤640px）：遮罩、卡的内边距与圆角一起收一档；
+ * 跳转条退回单列（原先是 480px 的单独查询，并进来少一个断点），
+ * 关闭钮放大到 40px 的触屏目标。
+ */
+@media (max-width: bp.$phone-max) {
+  .overlay {
+    padding: 12px;
+  }
+
+  .dialog {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 20px 16px;
+    border-radius: 12px;
+  }
+
+  .close {
+    width: 40px;
+    height: 40px;
+  }
+
+  .list {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

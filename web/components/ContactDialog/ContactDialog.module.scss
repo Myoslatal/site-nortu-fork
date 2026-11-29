@@ -1,4 +1,5 @@
 @use "../../styles/tokens" as t;
+@use "../../styles/breakpoints" as bp;
 
 /*
  * 联系方式弹窗：整页压暗一层，正中一块白卡。
@@ -470,6 +471,44 @@
   font-size: 13px;
   line-height: 22px;
   letter-spacing: 0.01em;
+}
+
+/*
+ * 紧凑档（641–999px）：弹窗还在桌面稿的比例里，只把遮罩的留白收一档；
+ * 卡的 max-height 同步减去上下两档留白，正好卡在视口里，超出在卡内滚。
+ */
+@media (max-width: bp.$compact-max) {
+  .overlay {
+    padding: 16px;
+  }
+
+  .dialog {
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+  }
+}
+
+/*
+ * 手机档（≤640px）：遮罩留白再收一档，卡的内边距与圆角跟着收，
+ * 把宽度尽量留给群号、16 位 id 这些不能折得太碎的内容；
+ * 关闭钮放大到 40px，手指点得中。
+ */
+@media (max-width: bp.$phone-max) {
+  .overlay {
+    padding: 12px;
+  }
+
+  .dialog {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 20px 16px;
+    border-radius: 12px;
+  }
+
+  .close {
+    width: 40px;
+    height: 40px;
+  }
 }
 
 /* 极窄屏：二维码与群名左右排会挤成一团，改成上下排 */

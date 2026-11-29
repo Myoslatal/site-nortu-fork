@@ -1,4 +1,5 @@
 @use "../../styles/tokens" as t;
+@use "../../styles/breakpoints" as bp;
 
 /*
  * 自由语 logo 弹窗：整页压暗一层，正中一块白卡。
@@ -148,6 +149,43 @@
   font-variant-numeric: tabular-nums;
   /* svg 里的 text 单独再压一次，任何浏览器都选不中 */
   user-select: none;
+}
+
+/*
+ * 紧凑档（641–999px）：遮罩留白收一档，卡的 max-height 同步减去两档留白，
+ * 示意图再高也不把卡顶出视口（内容超高时在卡内滚）。
+ */
+@media (max-width: bp.$compact-max) {
+  .overlay {
+    padding: 16px;
+  }
+
+  .dialog {
+    max-height: calc(100vh - 32px);
+    max-height: calc(100dvh - 32px);
+  }
+}
+
+/*
+ * 手机档（≤640px）：遮罩、卡的内边距与圆角一起收一档，
+ * 把宽度让给示意图；关闭钮放大到 40px 的触屏目标。
+ */
+@media (max-width: bp.$phone-max) {
+  .overlay {
+    padding: 12px;
+  }
+
+  .dialog {
+    max-height: calc(100vh - 24px);
+    max-height: calc(100dvh - 24px);
+    padding: 20px 16px;
+    border-radius: 12px;
+  }
+
+  .close {
+    width: 40px;
+    height: 40px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

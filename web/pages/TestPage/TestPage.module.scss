@@ -1,4 +1,5 @@
 @use "../../styles/tokens" as t;
+@use "../../styles/breakpoints" as bp;
 
 /*
  * 测试页：只为验证路由，不参与视觉设计。
@@ -70,5 +71,35 @@
   &:focus-visible {
     outline: 2px solid t.$ink-3;
     outline-offset: 2px;
+  }
+}
+
+/*
+ * 紧凑档（641–999px）：这页只有一句话和一个出口，留白与标题跟着全站收一档，
+ * 免得在平板上还按桌面稿的大字号、大留白排，整页空得发虚。
+ */
+@media (max-width: bp.$compact-max) {
+  .page {
+    padding: 56px 24px 88px;
+  }
+
+  .title {
+    font-size: 40px;
+    line-height: 54px;
+  }
+}
+
+/*
+ * 手机档（≤640px）：标题再小一档，留白同步收；
+ * 返回钮本来就按内容撑高（46px），保持原样即可点在手里。
+ */
+@media (max-width: bp.$phone-max) {
+  .page {
+    padding: 48px 20px 56px;
+  }
+
+  .title {
+    font-size: 36px;
+    line-height: 48px;
   }
 }

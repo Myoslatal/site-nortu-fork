@@ -1,5 +1,6 @@
 @use "sass:math";
 @use "../../styles/tokens" as t;
+@use "../../styles/breakpoints" as bp;
 
 /*
  * 首页：页标题 + 若干「大类 → 一排资源卡」。
@@ -211,6 +212,57 @@ $heading-ink: #222222;
   letter-spacing: 0.04em;
 }
 
+/*
+ * 窄屏标题：只给一个主字字号，logo 宽高、读音位置与字号、副标题字号行高
+ * 全按桌面稿同一组比例缩——这些值本来就是从 $heading-main-size 推算的，
+ * 手抄两套窄屏数字迟早会对不上（比如改了 logo 比例却漏了读音的偏移）。
+ *
+ * 桌面（96px）那一档仍由上面写死的规则负责，没有改成调用这个 mixin：
+ * 换算会带出 86.6667px 这样的循环小数，桌面稿没必要为复用冒像素级走样的险。
+ * 内部按 $heading-main-size 取比例，所以传 96px 时结果与上面的桌面值逐项相等。
+ */
+@mixin heading-scale($size) {
+  $scale: math.div($size, $heading-main-size);
+
+  .heading {
+    line-height: 104px * $scale;
+  }
+
+  .headingPhonetic {
+    margin-left: ($heading-logo-width + $heading-logo-gap) * $scale;
+    margin-bottom: -4px * $scale;
+    top: 12px * $scale;
+    font-size: 32px * $scale;
+    line-height: 40px * $scale;
+  }
+
+  .headingWord {
+    gap: $heading-logo-gap * $scale;
+  }
+
+  .logoButton {
+    /* 与桌面上那点位置微调同比例，标记相对字重心的关系不变 */
+    transform: translate((-6px * $scale), (4px * $scale));
+  }
+
+  .logoMark {
+    font-size: $size;
+    height: $heading-logo-height * $scale;
+    width: $heading-logo-width * $scale;
+  }
+
+  .headingMain {
+    font-size: $size;
+  }
+
+  .headingSub {
+    margin-top: -10px * $scale;
+    margin-right: 14px * $scale;
+    font-size: 32px * $scale;
+    line-height: 38px * $scale;
+  }
+}
+
 /* 一个大类：小标题 + 一排卡片，小标题与卡片行都按版面水平居中 */
 .section {
   position: relative;
@@ -362,4 +414,51 @@ $heading-ink: #222222;
   transition:
     color 200ms,
     transform 200ms;
+}
+
+/*
+ * 紧凑档（641–999px）：页面留白先收一档，标题按 80px 重算。
+ * 版面宽度改由外层决定——桌面稿那 900px 是像素稿的固定值，
+ * 窄屏再写死就会被视口裁掉；上限仍取 900px，宽屏下不至于把卡片拉散。
+ */
+@media (max-width: bp.$compact-max) {
+  .page {
+    padding: 56px 24px 88px;
+  }
+
+  @include heading-scale(80px);
+
+  .section {
+    width: 100%;
+    max-width: $cards-width;
+  }
+}
+
+/*
+ * 手机档（≤640px）：标题再降到 52px，一行仍放得下「读音 + logo + Nortu」。
+ * 卡片改单列铺满，读起来不用左右找。
+ *
+ * 卡片里那两行小字（类别 / 作者）保持桌面字号，不随手机上放大：
+ * 它们本来就靠深浅与字号跟主标题拉开层次，抬到 16px 会和 20px 的标题挤成一档；
+ * 13–15px 在 2x / 3x 屏上仍然清楚，这里不借适配去改设计稿的字阶。
+ */
+@media (max-width: bp.$phone-max) {
+  .page {
+    /* 顶部留白按 44px 的按钮 + 16px 的边距算，标题组不会从按钮底下钻出来 */
+    padding: 64px 20px 56px;
+  }
+
+  @include heading-scale(52px);
+
+  .cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* 触屏目标放大到 44px，同时贴边收近一点，不显得离屏幕角太远 */
+  .contactButton {
+    top: 16px;
+    right: 16px;
+    width: 44px;
+    height: 44px;
+  }
 }
