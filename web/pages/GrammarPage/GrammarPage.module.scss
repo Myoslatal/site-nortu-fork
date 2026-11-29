@@ -287,7 +287,7 @@ $sidebar-bg: #3b3b3b;
 /*
  * 右栏的排版轨：正文卡居中；装得下就摆在一列 800px 的正中间，
  * 装不下（窗口窄过 200 + 800 = 1000）时它自己撑住 800px，于是横向滚动而卡片不被压窄。
- * 上下那 20px 内边距就是卡片之外露出来的点阵。
+ * 上下的内边距就是卡片之外露出来的点阵；底部那一档也就是「滚到底」时的留白。
  */
 .paperTrack {
   display: flex;
@@ -295,7 +295,7 @@ $sidebar-bg: #3b3b3b;
   align-items: center;
   gap: 0;
   min-width: $column-width;
-  padding: 20px 0;
+  padding: 20px 0 72px;
 }
 
 /*
@@ -343,12 +343,12 @@ $sidebar-bg: #3b3b3b;
   -webkit-text-stroke: 0.4px currentColor;
 }
 
-/* 正文卡片：宽度固定 752px、纯白圆角；上左右 24px，底部留得宽一些 */
+/* 正文卡片：宽度固定 752px、纯白圆角；四周内边距一致，底部的留白交给滚动区 */
 .paperMain {
   flex: none;
   box-sizing: border-box;
   width: $card-width;
-  padding: 24px 24px 72px;
+  padding: 24px;
   border-radius: $card-radius;
   background-color: t.$surface;
 }
@@ -429,8 +429,12 @@ $sidebar-bg: #3b3b3b;
 /*
  * 稿纸正文：字号按桌面阅读尺寸定；语块摊成正文、字号 = 父级，
  * 散字（非语块）小一档、浅一档。
+ * 块与块的间距走 flex 的 `gap`，不在段落上挂外边距（首末块就不会多出空白）。
  */
 .doc {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
   color: t.$ink-1;
   font-size: 18px;
   line-height: 29px;
@@ -442,10 +446,6 @@ $sidebar-bg: #3b3b3b;
 /* 一段 = 一块：空段落靠 min-height 撑出一行（跟着行高写） */
 .block {
   min-height: 29px;
-}
-
-.block + .block {
-  margin-top: 8px;
 }
 
 /* 散字：比语块浅一档、小一档（14 / 15 的比例，改用 em 跟着父级缩） */
@@ -608,12 +608,13 @@ $sidebar-bg: #3b3b3b;
  * 关系图的圆角矩形：这一层就是 ScrollArea 的宿主。
  * 图比正文列宽时框内横向滚动（纵向裁掉，高度就是图本身的高度）——
  * 滚动条由 OverlayScrollbars 画，所以这里不写 `overflow`，也不写 `::-webkit-scrollbar`。
+ * 不挂外边距：块与块的间距统一由 `.doc` 的 `gap` 给。
  */
 .graph {
   box-sizing: border-box;
   width: fit-content;
   max-width: 100%;
-  margin: 6px 0;
+  margin: 0;
   border: 1px solid t.$line;
   border-radius: 12px;
   background-color: #fafafa;
