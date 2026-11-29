@@ -3,16 +3,11 @@
   <head>
     <meta charset="UTF-8" />
     <!--
-      页面有最小宽度（1000px），手机视口比它窄，所以这里要把视口锁死在 1:1：
-      布局视口取设备宽度，缩放恒为 1，超出的部分靠横向滚动看。
-      不加 maximum-scale / user-scalable 的话，手机浏览器会自己把整页缩到
-      屏宽（内容变小、vh 也跟着变大），跟桌面端把窗口拉窄的表现对不上；
-      shrink-to-fit=no 是给老 iOS Safari 的同一件事。
+      页面已做响应式（断点见 web/styles/_breakpoints.scss）：视口按设备宽度布局，
+      1000px 以下按窄屏排版，不再把整页锁死在 1:1 后横向滚动。
+      这里不写 maximum-scale / user-scalable=no，保留双指缩放的无障碍能力。
     -->
-    <meta
-      name="viewport"
-      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, shrink-to-fit=no"
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Nortu 自由语</title>
     <!--
       favicon 用自由语标记：浅色模式用深色 logo（favicon-light.svg），

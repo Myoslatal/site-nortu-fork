@@ -1,4 +1,5 @@
 @use "./styles/tokens" as t;
+@use "./styles/breakpoints" as bp;
 
 /*
  * 整页那一层滚动框：高度钉在视口上，页面内容在它里面滚。
@@ -14,15 +15,19 @@
 }
 
 /*
- * 整页内容的宽度下限：原先钉在 `html` / `body` 上的 `min-width: 1000px` 挪到这里。
+ * 整页内容的宽度下限：桌面端（≥ 1000px）保留 1000px 的像素稿宽度，
+ * 窄过 1000 时由这层在滚动框内部横向滚，而不是让文档出原生横条
+ * （原先 `min-width` 钉在 `html` / `body` 上，横向条还会连带挤出一条纵向条）。
  *
- * 挂在文档上时，窗口窄过 1000 会先出**原生**横向滚动条（还是带箭头的系统样式），
- * 横向条又占掉一行高度，顺手把原生纵向条也带出来。挪进这层之后，横向溢出发生在
- * 滚动框内部，两条都由 OverlayScrollbars 画，外观与站内其它滚动区一致；
- * 页面版式该有的 1000px 底线一分没少。
+ * 999px 以下撤掉这条下限，改由各页面的窄屏排版接管（断点见 `styles/_breakpoints.scss`）：
+ * 整页不再横向滚动，内容按视口宽度流式排。
  */
 .viewportContent {
   min-width: 1000px;
+
+  @media (max-width: bp.$compact-max) {
+    min-width: 0;
+  }
 }
 
 /*
@@ -73,5 +78,29 @@
 
   &:hover {
     color: t.$ink-1;
+  }
+}
+
+/* 窄屏：兜底页只是句提示 + 一个出口，留白与标题跟着收一档 */
+@media (max-width: bp.$compact-max) {
+  .notFound {
+    padding: 48px 20px 64px;
+  }
+
+  .notFoundTitle {
+    font-size: 28px;
+    line-height: 38px;
+  }
+}
+
+@media (max-width: bp.$phone-max) {
+  .notFoundTitle {
+    font-size: 24px;
+    line-height: 34px;
+  }
+
+  .notFoundNote {
+    font-size: 15px;
+    line-height: 23px;
   }
 }
